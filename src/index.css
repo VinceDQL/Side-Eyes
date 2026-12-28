@@ -1,0 +1,230 @@
+
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/dm-sans";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  Neon Party theme.
+  - Dark violet ground, one action color (lime) and one accent (hot pink).
+  - Lime = tap this / selected. Pink = imposter, tags, decoration.
+  - Rounded pills and soft cards; Unbounded for display, DM Sans for UI.
+*/
+
+:root {
+  --radius: 1.25rem;
+
+  /* Light mode: soft violet-grey paper with ink text. Lime stays a fill only (as text it
+     is unreadable on white), so highlighted words are ink. */
+  --background: #f2f0f6;
+  --foreground: #1a1426;
+
+  --card: #ffffff;
+  --card-foreground: #1a1426;
+
+  --popover: #ffffff;
+  --popover-foreground: #1a1426;
+
+  --primary: #bdf23f;
+  --primary-foreground: #15111f;
+
+  --highlight: #1a1426;
+
+  --secondary: #e7e4ee;
+  --secondary-foreground: #1a1426;
+
+  --muted: #e7e4ee;
+  --muted-foreground: #5c566a;
+
+  --accent: #e7e4ee;
+  --accent-foreground: #1a1426;
+
+  /* Hot pink, a touch deeper than in dark mode so pink text stays readable */
+  --pink: #ea3a85;
+  --pink-foreground: #1a1426;
+
+  --destructive: #ea3a85;
+  --destructive-foreground: #1a1426;
+
+  --border: #dbd7e4;
+  --input: #dbd7e4;
+  --ring: #8a6cff;
+
+  --overlay: rgb(26 20 38 / 0.45);
+}
+
+.dark {
+  --background: #15111f;
+  --foreground: #f4eeff;
+
+  --card: #221b31;
+  --card-foreground: #f4eeff;
+
+  --popover: #221b31;
+  --popover-foreground: #f4eeff;
+
+  --primary: #c6ff3d;
+  --primary-foreground: #15111f;
+
+  --highlight: #c6ff3d;
+
+  --secondary: #2e2542;
+  --secondary-foreground: #f4eeff;
+
+  --muted: #2e2542;
+  --muted-foreground: #b3a8c9;
+
+  --accent: #2e2542;
+  --accent-foreground: #f4eeff;
+
+  --pink: #ff4fa3;
+  --pink-foreground: #15111f;
+
+  --destructive: #ff4fa3;
+  --destructive-foreground: #15111f;
+
+  --border: #3a3050;
+  --input: #3a3050;
+  --ring: #c6ff3d;
+
+  --overlay: rgb(12 9 18 / 0.75);
+}
+
+@theme inline {
+  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Unbounded Variable", "DM Sans Variable", ui-sans-serif, sans-serif;
+
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 1.75rem;
+  --radius-3xl: 2rem;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
+  --color-pink: var(--pink);
+  --color-pink-foreground: var(--pink-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    /* Touch-first app: hidden scrollbars, since a real one (Android WebView) takes width and shifts the layout. */
+    scrollbar-width: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::-webkit-scrollbar {
+    display: none;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  input,
+  textarea {
+    -webkit-user-select: auto;
+    user-select: auto;
+  }
+  button,
+  a,
+  input,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+  img,
+  svg {
+    -webkit-user-drag: none;
+  }
+  ::selection {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+/* Prank slider: lime fill up to the value (--fill), chunky thumb with a ground-colored ring. */
+.range-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 36px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.range-slider::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--primary) var(--fill, 0%),
+    var(--secondary) var(--fill, 0%)
+  );
+}
+.range-slider::-moz-range-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--secondary);
+}
+.range-slider::-moz-range-progress {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--primary);
+}
+.range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  margin-top: -10px;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 0 5px var(--card);
+  transition: scale 150ms;
+}
+.range-slider:active::-webkit-slider-thumb {
+  scale: 1.12;
+}
+.range-slider::-moz-range-thumb {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 0 5px var(--card);
+}
+.range-slider:focus-visible {
+  outline: none;
+}
+.range-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px var(--card), 0 0 0 8px color-mix(in oklab, var(--ring) 60%, transparent);
+}
