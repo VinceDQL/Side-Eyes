@@ -40,7 +40,7 @@ function TopBar({
             className="flex h-11 items-center justify-between lg:justify-end"
           >
             <h1 className="font-display text-[28px] font-extrabold leading-none tracking-[-0.03em] lg:hidden">
-              imposter
+              side eyes
             </h1>
             <div className="-mr-2.5 flex">
               {!interfacePrefs.hideInfo && (

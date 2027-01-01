@@ -6,7 +6,6 @@ import {
   loadCustomCategories,
   toCategoryMap,
 } from "@/game/categories";
-import type { Difficulty } from "@/game/categories";
 
 // What's saved between launches: the game setup from the home screen, and the interface
 // preferences from settings.
@@ -53,11 +52,13 @@ export type PersistedSettings = {
   selectedCategory: string;
   // The single category to go back to when leaving random mix.
   lastSingleCategory: string;
-  selectedDifficulty: Difficulty;
-  randomizeStarter: boolean;
   prankProbability: number;
   revealFellowImposters: boolean;
   enableJester: boolean;
+  // How many word-based hints the imposter sees on their card.
+  imposterHintsCount: number;
+  // Hide the category chip on the imposter's card, since it can give the word away.
+  hideCategory: boolean;
   randomPool: Record<string, boolean>;
   // Custom names for players (indexed by player number - 1)
   playerNames: Record<string, string>;
@@ -68,11 +69,11 @@ export const DEFAULT_SETTINGS: PersistedSettings = {
   impostersCount: 1,
   selectedCategory: DEFAULT_CATEGORY,
   lastSingleCategory: DEFAULT_CATEGORY,
-  selectedDifficulty: "all",
-  randomizeStarter: true,
   prankProbability: 5,
   revealFellowImposters: false,
   enableJester: false,
+  imposterHintsCount: 1,
+  hideCategory: false,
   randomPool: Object.fromEntries(CATEGORY_KEYS.map((key) => [key, true])),
   playerNames: {},
 };
@@ -113,12 +114,6 @@ export function loadSettings(): PersistedSettings {
       20,
       DEFAULT_SETTINGS.playersCount,
     );
-    const difficulty: Difficulty =
-      parsed.selectedDifficulty === "easy" ||
-      parsed.selectedDifficulty === "hard" ||
-      parsed.selectedDifficulty === "all"
-        ? parsed.selectedDifficulty
-        : DEFAULT_SETTINGS.selectedDifficulty;
     const customCategoryMap = toCategoryMap(loadCustomCategories());
     const isKnownCategory = (key: unknown): key is string =>
       typeof key === "string" &&
@@ -143,11 +138,6 @@ export function loadSettings(): PersistedSettings {
       ),
       selectedCategory: category,
       lastSingleCategory,
-      selectedDifficulty: difficulty,
-      randomizeStarter:
-        typeof parsed.randomizeStarter === "boolean"
-          ? parsed.randomizeStarter
-          : DEFAULT_SETTINGS.randomizeStarter,
       prankProbability: clampInt(
         parsed.prankProbability,
         0,
@@ -162,6 +152,16 @@ export function loadSettings(): PersistedSettings {
         typeof parsed.enableJester === "boolean"
           ? parsed.enableJester
           : DEFAULT_SETTINGS.enableJester,
+      imposterHintsCount: clampInt(
+        parsed.imposterHintsCount,
+        1,
+        3,
+        DEFAULT_SETTINGS.imposterHintsCount,
+      ),
+      hideCategory:
+        typeof parsed.hideCategory === "boolean"
+          ? parsed.hideCategory
+          : DEFAULT_SETTINGS.hideCategory,
       randomPool: {
         ...DEFAULT_SETTINGS.randomPool,
         ...(parsed.randomPool && typeof parsed.randomPool === "object"

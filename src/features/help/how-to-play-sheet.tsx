@@ -50,10 +50,10 @@ function HowToPlaySheet({
         className="flex flex-col gap-3.5 overflow-y-auto text-[15px] leading-relaxed"
       >
         {[
-          "Pass the phone around so everyone can check their card in private.",
-          "Most players see a secret word. The imposter only sees the category.",
+          "Pass the phone around so everyone can hold their card to peek in private.",
+          "Most players see a secret word. The imposter gets hints about it instead.",
           "Go around the room and say one clue each. Too obvious, and the imposter catches on. Too vague, and everyone votes you out.",
-          "Once everyone has spoken, argue and point fingers.",
+          "Once everyone has spoken, argue and point fingers. Watch out for the jester.",
         ].map((step, index) => (
           <motion.li key={step} variants={RISE} className="flex gap-3">
             <span className="w-4 shrink-0 font-display text-base font-extrabold text-pink">

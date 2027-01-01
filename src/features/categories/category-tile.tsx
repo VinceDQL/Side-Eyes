@@ -28,7 +28,6 @@ function CategoryTile({
     customCategories,
     isRandomMix,
     selectedCategory,
-    selectedDifficulty,
     isInPool,
     setRandomPool,
   } = setup;
@@ -84,7 +83,7 @@ function CategoryTile({
               : "text-muted-foreground/80",
           )}
         >
-          {getUniqueCategoryWords(category, selectedDifficulty).length} words
+          {getUniqueCategoryWords(category).length} words
           {category.tag && (
             <CategorySticker tag={category.tag} onPrimary={isSelected} />
           )}
@@ -144,7 +143,7 @@ function CategoryTile({
         {category.label}
       </span>
       <span className="flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground/80">
-        {getUniqueCategoryWords(category, selectedDifficulty).length} words
+        {getUniqueCategoryWords(category).length} words
         {category.tag && <CategorySticker tag={category.tag} />}
       </span>
       <span

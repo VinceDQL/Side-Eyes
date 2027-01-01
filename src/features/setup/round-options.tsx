@@ -8,7 +8,7 @@ import { SPRING, RISE } from "@/lib/motion";
 import type { GameSetup } from "@/features/setup/use-game-setup";
 import type { NumberPickerKind } from "@/features/setup/number-picker-sheet";
 
-// Starter, fellow imposters and prank rounds.
+// Jester, fellow imposters, imposter hints and prank rounds.
 function RoundOptions({
   setup,
   onPickNumber,
@@ -17,8 +17,6 @@ function RoundOptions({
   onPickNumber: (kind: NumberPickerKind) => void;
 }) {
   const {
-    randomizeStarter,
-    setRandomizeStarter,
     canRevealFellows,
     revealFellowImposters,
     setRevealFellowImposters,
@@ -26,6 +24,10 @@ function RoundOptions({
     setPrankProbability,
     enableJester,
     setEnableJester,
+    imposterHintsCount,
+    setImposterHintsCount,
+    hideCategory,
+    setHideCategory,
   } = setup;
   return (
     <motion.div
@@ -35,7 +37,7 @@ function RoundOptions({
       <SettingRow
         id="enable-jester"
         title="Jester role"
-        description="One player is the Jester. If the group votes them out, they win."
+        description="Knows the word, acts like the imposter. Voted out, they win."
       >
         <Switch
           id="enable-jester"
@@ -43,11 +45,27 @@ function RoundOptions({
           onCheckedChange={setEnableJester}
         />
       </SettingRow>
-      <SettingRow id="randomize-starter" title="Random first speaker">
+      <SettingRow id="imposter-hints" title="Imposter hints">
+        <NumberStepper
+          id="imposter-hints"
+          label="hints"
+          size="sm"
+          min={1}
+          max={3}
+          value={imposterHintsCount}
+          onChange={setImposterHintsCount}
+          onPick={() => onPickNumber("hints")}
+        />
+      </SettingRow>
+      <SettingRow
+        id="hide-category"
+        title="Hide category for imposter"
+        description="The category can give the word away"
+      >
         <Switch
-          id="randomize-starter"
-          checked={randomizeStarter}
-          onCheckedChange={setRandomizeStarter}
+          id="hide-category"
+          checked={hideCategory}
+          onCheckedChange={setHideCategory}
         />
       </SettingRow>
       <AnimatePresence initial={false}>

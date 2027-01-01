@@ -48,6 +48,9 @@
   --destructive: #ea3a85;
   --destructive-foreground: #1a1426;
 
+  /* Jester: a light green, softer than the lime action color */
+  --jester: #4caf6d;
+
   --border: #dbd7e4;
   --input: #dbd7e4;
   --ring: #8a6cff;
@@ -85,6 +88,9 @@
   --destructive: #ff4fa3;
   --destructive-foreground: #15111f;
 
+  /* Jester: a light green, softer than the lime action color */
+  --jester: #7fe0a0;
+
   --border: #3a3050;
   --input: #3a3050;
   --ring: #c6ff3d;
@@ -120,6 +126,7 @@
   --color-highlight: var(--highlight);
   --color-pink: var(--pink);
   --color-pink-foreground: var(--pink-foreground);
+  --color-jester: var(--jester);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);

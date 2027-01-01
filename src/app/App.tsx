@@ -35,17 +35,11 @@ import { RevealScreen } from "@/features/round/reveal-screen";
 import { ResultsScreen } from "@/features/round/results-screen";
 import { VotingScreen } from "@/features/round/voting-screen";
 import { useRound } from "@/features/round/use-round";
-import { InstallHelpSheet } from "@/features/settings/install-help-sheet";
-import { LicensePage } from "@/features/settings/license-page";
 import { SettingsPage } from "@/features/settings/settings-page";
 import { NumberPickerSheet } from "@/features/setup/number-picker-sheet";
 import type { NumberPickerKind } from "@/features/setup/number-picker-sheet";
 import { SetupScreen } from "@/features/setup/setup-screen";
 import { useGameSetup } from "@/features/setup/use-game-setup";
-import {
-  useAppUpdate,
-  useWebUpdateWhenIdle,
-} from "@/features/updates/use-app-update";
 
 const HAPTICS_STORAGE_KEY = "imposter-game-haptics";
 const SOUNDS_STORAGE_KEY = "imposter-game-sounds";
@@ -67,19 +61,14 @@ function App() {
 
   const setup = useGameSetup();
   const round = useRound(setup);
-  const update = useAppUpdate({ isRoundOver: round.gameState === "setup" });
   const editor = useCategoryEditor(setup);
   const share = useShareSheet();
   const importing = useIncomingCategory(setup);
-  // A web update can reload the page while nothing is lost.
-  useWebUpdateWhenIdle(round.gameState === "setup" && !editor.isEditorOpen);
 
   // ----- Sheets and pages -----
   const [showInfoModal, setShowInfoModal] = useState<boolean>(false);
   const [showCategorySheet, setShowCategorySheet] = useState<boolean>(false);
   const [showSettings, setShowSettings] = useState<boolean>(false);
-  const [showLicense, setShowLicense] = useState<boolean>(false);
-  const [showInstallHelp, setShowInstallHelp] = useState<boolean>(false);
   const [isNumberPickerOpen, setIsNumberPickerOpen] = useState<boolean>(false);
   // Kept after closing so the sheet still has content while it animates away.
   const [numberPickerKind, setNumberPickerKind] =
@@ -168,12 +157,6 @@ function App() {
         previewable: !editor.isEditorDirty,
       },
       {
-        id: "installHelp",
-        open: showInstallHelp,
-        close: () => setShowInstallHelp(false),
-      },
-      { id: "license", open: showLicense, close: () => setShowLicense(false) },
-      {
         id: "settings",
         open: showSettings,
         close: () => setShowSettings(false),
@@ -225,7 +208,6 @@ function App() {
                   <SetupScreen
                     key="setup"
                     setup={setup}
-                    update={update}
                     isDesktop={isDesktop}
                     primaryButton={primaryButton}
                     startHint={startHint}
@@ -253,7 +235,8 @@ function App() {
                     currentAssignment={round.currentAssignment}
                     activeCategoryInfo={round.activeCategoryInfo}
                     fellowImposters={round.fellowImposters}
-                    imposterHint={round.imposterHint}
+                    imposterHints={round.imposterHints}
+                    showCategoryChip={round.showCategoryChip}
                     isDesktop={isDesktop}
                     playerNames={setup.playerNames}
                     onSwipe={round.passWithSwipe}
@@ -263,11 +246,10 @@ function App() {
                 {gameState === "end" && (
                   <EndScreen
                     key="end"
-                    startingPlayer={round.startingPlayer}
                     playerAssignments={round.playerAssignments}
-                    playerNames={setup.playerNames}
                     isDesktop={isDesktop}
                     onReveal={round.startVoting}
+                    onNewGame={round.resetToSetup}
                   />
                 )}
 
@@ -391,15 +373,12 @@ function App() {
             themePreference={themePreference}
             setThemePreference={setThemePreference}
             setup={setup}
-            update={update}
             hapticsOn={hapticsOn}
             setHapticsOn={setHapticsOn}
             soundsOn={soundsOn}
             setSoundsOn={setSoundsOn}
             launchAnimationOn={launch.launchAnimationOn}
             setLaunchAnimationOn={launch.setLaunchAnimationOn}
-            onOpenInstallHelp={() => setShowInstallHelp(true)}
-            onOpenLicense={() => setShowLicense(true)}
           />
 
           <ConfirmDialog
@@ -413,17 +392,6 @@ function App() {
             onCancel={() => round.setShowEndConfirm(false)}
           />
 
-          <InstallHelpSheet
-            open={showInstallHelp}
-            predictive={backTarget === "installHelp"}
-            onClose={() => setShowInstallHelp(false)}
-          />
-
-          <LicensePage
-            open={showLicense}
-            predictive={backTarget === "license"}
-            onClose={() => setShowLicense(false)}
-          />
         </div>
       </MotionConfig>
     </PredictiveBackContext.Provider>

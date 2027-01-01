@@ -12,7 +12,7 @@ import {
   loadCustomCategories,
   toCategoryMap,
 } from "@/game/categories";
-import type { CustomCategory, Difficulty } from "@/game/categories";
+import type { CustomCategory } from "@/game/categories";
 import {
   DEFAULT_SETTINGS,
   INTERFACE_STORAGE_KEY,
@@ -24,8 +24,8 @@ import type { InterfacePrefs, PersistedSettings } from "@/game/settings";
 import { writeStorage } from "@/lib/storage";
 
 // Everything set up on the home screen before a round: players, imposters, the category (or
-// random mix) and difficulty, the round options, plus the player-made categories and which
-// kinds of category are shown. All of it is saved between launches.
+// random mix), the round options, plus the player-made categories and which kinds of
+// category are shown. All of it is saved between launches.
 export function useGameSetup() {
   const [settings] = useState(loadSettings);
 
@@ -78,12 +78,6 @@ export function useGameSetup() {
   const [lastSingleCategory, setLastSingleCategory] = useState<string>(() =>
     visibleOr(settings.lastSingleCategory),
   );
-  const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>(
-    settings.selectedDifficulty,
-  );
-  const [randomizeStarter, setRandomizeStarter] = useState<boolean>(
-    settings.randomizeStarter,
-  );
   const [prankProbability, setPrankProbability] = useState<number>(
     settings.prankProbability,
   );
@@ -92,6 +86,12 @@ export function useGameSetup() {
   );
   const [enableJester, setEnableJester] = useState<boolean>(
     settings.enableJester,
+  );
+  const [imposterHintsCount, setImposterHintsCount] = useState<number>(
+    settings.imposterHintsCount,
+  );
+  const [hideCategory, setHideCategory] = useState<boolean>(
+    settings.hideCategory,
   );
   const [playerNames, setPlayerNames] = useState<Record<string, string>>(
     settings.playerNames,
@@ -110,11 +110,11 @@ export function useGameSetup() {
         impostersCount,
         selectedCategory,
         lastSingleCategory,
-        selectedDifficulty,
-        randomizeStarter,
         prankProbability,
         revealFellowImposters,
         enableJester,
+        imposterHintsCount,
+        hideCategory,
         randomPool,
         playerNames,
       } satisfies PersistedSettings),
@@ -124,11 +124,11 @@ export function useGameSetup() {
     impostersCount,
     selectedCategory,
     lastSingleCategory,
-    selectedDifficulty,
-    randomizeStarter,
     prankProbability,
     revealFellowImposters,
     enableJester,
+    imposterHintsCount,
+    hideCategory,
     randomPool,
     playerNames,
   ]);
@@ -202,11 +202,11 @@ export function useGameSetup() {
     setImpostersCount(DEFAULT_SETTINGS.impostersCount);
     setSelectedCategory(visibleOr(DEFAULT_SETTINGS.selectedCategory));
     setLastSingleCategory(visibleOr(DEFAULT_CATEGORY));
-    setSelectedDifficulty(DEFAULT_SETTINGS.selectedDifficulty);
-    setRandomizeStarter(DEFAULT_SETTINGS.randomizeStarter);
     setPrankProbability(DEFAULT_SETTINGS.prankProbability);
     setRevealFellowImposters(DEFAULT_SETTINGS.revealFellowImposters);
     setEnableJester(DEFAULT_SETTINGS.enableJester);
+    setImposterHintsCount(DEFAULT_SETTINGS.imposterHintsCount);
+    setHideCategory(DEFAULT_SETTINGS.hideCategory);
     setPlayerNames({});
     setRandomPool({ ...DEFAULT_SETTINGS.randomPool });
   };
@@ -221,7 +221,7 @@ export function useGameSetup() {
       ? undefined
       : allCategories[selectedCategory];
   const selectedWordCount = selectedCategoryInfo
-    ? getUniqueCategoryWords(selectedCategoryInfo, selectedDifficulty).length
+    ? getUniqueCategoryWords(selectedCategoryInfo).length
     : 0;
   const randomPoolCount = allCategoryKeys.filter(isInPool).length;
   const hasCategories = allCategoryKeys.length > 0;
@@ -231,13 +231,11 @@ export function useGameSetup() {
     (selectedCategory === "random" &&
       !allCategoryKeys.some(
         (key) =>
-          isInPool(key) &&
-          getCategoryWords(allCategories[key], selectedDifficulty).length > 0,
+          isInPool(key) && getCategoryWords(allCategories[key]).length > 0,
       )) ||
     (selectedCategory !== "random" &&
       (isSelectedHidden ||
-        getCategoryWords(allCategories[selectedCategory], selectedDifficulty)
-          .length === 0)) ||
+        getCategoryWords(allCategories[selectedCategory]).length === 0)) ||
     impostersCount >= playersCount;
 
   return {
@@ -261,16 +259,16 @@ export function useGameSetup() {
     setSelectedCategory,
     lastSingleCategory,
     selectSingleCategory,
-    selectedDifficulty,
-    setSelectedDifficulty,
-    randomizeStarter,
-    setRandomizeStarter,
     prankProbability,
     setPrankProbability,
     revealFellowImposters,
     setRevealFellowImposters,
     enableJester,
     setEnableJester,
+    imposterHintsCount,
+    setImposterHintsCount,
+    hideCategory,
+    setHideCategory,
     playerNames,
     setPlayerNames,
     randomPool,

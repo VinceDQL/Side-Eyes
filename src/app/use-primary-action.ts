@@ -1,7 +1,7 @@
 
 import { useEffect, useEffectEvent } from "react";
 import type { LucideIcon } from "lucide-react";
-import { ArrowRight, Eye, EyeOff, Vote } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 
 import type { Round } from "@/features/round/use-round";
 import type { GameSetup } from "@/features/setup/use-game-setup";
@@ -26,7 +26,6 @@ export function usePrimaryAction({
     startGame,
     revealRole,
     passWithButton,
-    startVoting,
   } = round;
 
   let primaryLabel = "let’s play";
@@ -50,21 +49,11 @@ export function usePrimaryAction({
     primaryIconAtEnd = false;
     primaryDisabled = false;
     primaryAction = passWithButton;
-  } else if (gameState === "end") {
-    primaryLabel = "end discussion";
-    primaryIcon = Vote;
-    primaryIconAtEnd = false;
-    primaryDisabled = false;
-    primaryAction = startVoting;
   }
 
-  // Desktop: space or enter presses the primary button during a round, shown as a key hint on it.
+  // Desktop: space presses the primary button during a round, shown as a key hint on it.
   const primaryKey =
-    isDesktop && gameState !== "setup"
-      ? gameState === "end"
-        ? "enter"
-        : "space"
-      : null;
+    isDesktop && gameState !== "setup" ? "space" : null;
   const onPrimaryKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.key !== " " && event.key !== "Enter") return;
     // Holding the key must not run through the players; a focused control handles its own keys.

@@ -20,8 +20,8 @@ export default defineConfig({
       registerType: "prompt",
       includeAssets: ["favicon.svg", "apple-touch-icon.png"],
       manifest: {
-        name: "Imposter",
-        short_name: "Imposter",
+        name: "Side Eyes",
+        short_name: "Side Eyes",
         description: "Pass the phone and spot the imposter.",
         start_url: "/",
         scope: "/",

@@ -109,34 +109,13 @@ export const splitWords = (text: string) =>
     .map((word) => word.trim())
     .filter(Boolean);
 
-export type Difficulty = "easy" | "hard" | "all";
-export const DIFFICULTIES: Difficulty[] = ["easy", "hard", "all"];
-export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
-  easy: "easy",
-  hard: "hard",
-  all: "mix",
-};
-export const DIFFICULTY_DESCRIPTIONS: Record<Difficulty, string> = {
-  easy: "everyday words everyone knows.",
-  hard: "trickier words that test your poker face.",
-  all: "a mix of obvious and niche words.",
-};
+export const getCategoryWords = (category: Category): string[] => [
+  ...category.easy,
+  ...category.hard,
+];
 
-export const getCategoryWords = (
-  category: Category,
-  difficulty: Difficulty,
-): string[] => {
-  // A custom category with one list plays the same words at every difficulty.
-  if (category.custom && category.hard.length === 0) return category.easy;
-  if (difficulty === "easy") return category.easy;
-  if (difficulty === "hard") return category.hard;
-  return [...category.easy, ...category.hard];
-};
-
-export const getUniqueCategoryWords = (
-  category: Category,
-  difficulty: Difficulty,
-): string[] => Array.from(new Set(getCategoryWords(category, difficulty)));
+export const getUniqueCategoryWords = (category: Category): string[] =>
+  Array.from(new Set(getCategoryWords(category)));
 
 export const wordSetKey = (words: string[]) =>
   words

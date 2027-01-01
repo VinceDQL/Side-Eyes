@@ -2,8 +2,8 @@
 import { useEffect, useState } from "react";
 
 import { DEFAULT_CATEGORY, getUniqueCategoryWords } from "@/game/categories";
-import { pickRandom, randomPlayerNumber } from "@/game/random";
-import { dealRound } from "@/game/round";
+import { pickRandom } from "@/game/random";
+import { buildImposterHints, dealRound } from "@/game/round";
 import type { PlayerAssignment } from "@/game/round";
 import { haptic, setKeepAwake } from "@/lib/native";
 import { sound } from "@/lib/sound";
@@ -32,11 +32,11 @@ export function useRound(setup: GameSetup) {
     playersCount,
     impostersCount,
     selectedCategory,
-    selectedDifficulty,
-    randomizeStarter,
     prankProbability,
     revealFellowImposters,
     enableJester,
+    imposterHintsCount,
+    hideCategory,
   } = setup;
   const [gameState, setGameState] = useState<GameState>("setup");
   const [prankActive, setPrankActive] = useState<boolean>(false);
@@ -47,7 +47,6 @@ export function useRound(setup: GameSetup) {
     DEFAULT_CATEGORY === "random" ? "" : DEFAULT_CATEGORY,
   );
   const [currentPlayer, setCurrentPlayer] = useState<number>(1);
-  const [startingPlayer, setStartingPlayer] = useState<number | null>(null);
   // Which way the last card was flicked, so it flies off that side.
   const [swipeDirection, setSwipeDirection] = useState<1 | -1>(-1);
   const [showEndConfirm, setShowEndConfirm] = useState<boolean>(false);
@@ -66,9 +65,7 @@ export function useRound(setup: GameSetup) {
       selectedCategory === "random"
         ? allCategoryKeys.filter(
             (key) =>
-              isInPool(key) &&
-              getUniqueCategoryWords(allCategories[key], selectedDifficulty)
-                .length > 0,
+              isInPool(key) && getUniqueCategoryWords(allCategories[key]).length > 0,
           )
         : allCategoryKeys.includes(selectedCategory)
           ? [selectedCategory]
@@ -77,10 +74,7 @@ export function useRound(setup: GameSetup) {
     if (availableCategories.length === 0) return;
 
     const chosenCategory = pickRandom(availableCategories);
-    const categoryWords = getUniqueCategoryWords(
-      allCategories[chosenCategory],
-      selectedDifficulty,
-    );
+    const categoryWords = getUniqueCategoryWords(allCategories[chosenCategory]);
 
     if (categoryWords.length === 0) return;
 
@@ -99,12 +93,6 @@ export function useRound(setup: GameSetup) {
     setPrankActive(isPrank);
     setEliminatedPlayer(null);
     setOutcome(null);
-
-    if (randomizeStarter) {
-      setStartingPlayer(randomPlayerNumber(playersCount));
-    } else {
-      setStartingPlayer(null);
-    }
 
     haptic.press();
     setGameState("pass");
@@ -195,8 +183,6 @@ export function useRound(setup: GameSetup) {
     if (gameState === "pass" || gameState === "reveal") {
       haptic.tap();
       setShowEndConfirm(true);
-    } else if (gameState === "end") {
-      setGameState("voting");
     } else if (gameState === "voting") {
       setGameState("setup");
     } else if (gameState === "results") {
@@ -225,15 +211,21 @@ export function useRound(setup: GameSetup) {
   const fellowImposters = showFellowImposters
     ? imposterNumbers.filter((number) => number !== currentPlayer)
     : [];
-  // The imposter's only clue: a nudge about the word everyone else got, so they can bluff.
+  // The imposter's only clue: word-based nudges about the world the secret word lives in,
+  // so they can bluff along. Never spelling hints — those either give the word away or
+  // help nobody.
   const secretWord =
     playerAssignments.find(
       (assignment) => !assignment.isImposter && assignment.word,
     )?.word ?? null;
-  const imposterHint =
+  const imposterHints =
     (currentAssignment?.isImposter ?? false) && secretWord
-      ? `the word has ${secretWord.length} letters and starts with "${secretWord[0].toUpperCase()}"`
-      : null;
+      ? buildImposterHints(
+          secretWord,
+          allCategories[activeCategory]?.label,
+          imposterHintsCount,
+        )
+      : [];
 
   return {
     gameState,
@@ -242,10 +234,11 @@ export function useRound(setup: GameSetup) {
     currentPlayer,
     currentAssignment,
     activeCategoryInfo,
-    startingPlayer,
+    // The imposter can choose to keep the category chip off their card.
+    showCategoryChip: !hideCategory,
     swipeDirection,
     fellowImposters,
-    imposterHint,
+    imposterHints,
     playerAssignments,
     eliminatedPlayer,
     outcome,

@@ -1,35 +1,27 @@
 
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Eye, Shuffle, Users, VenetianMask } from "lucide-react";
+import { Eye, Users, VenetianMask } from "lucide-react";
 
-import { DROP_CARD, FADE_OUT, POP, RISE, STAGGER } from "@/lib/motion";
+import { FADE_OUT, POP, RISE, STAGGER } from "@/lib/motion";
 import { haptic } from "@/lib/native";
 import type { PlayerAssignment } from "@/game/round";
-import { getPlayerNameFor } from "@/features/round/use-round";
 
-// Everyone has seen their card: time to talk, starting with the first speaker if one was drawn.
-// The group Reveal button lets anyone confirm-then-show all roles at once.
+// Everyone has seen their card: this is face-to-face play, so the phone goes down and the
+// table talks. The group Reveal button lets anyone confirm-then-show all roles at once.
 function EndScreen({
-  startingPlayer,
   playerAssignments,
-  playerNames,
   isDesktop,
   onReveal,
+  onNewGame,
 }: {
-  startingPlayer: number | null;
   playerAssignments: PlayerAssignment[];
-  playerNames: Record<string, string>;
   isDesktop: boolean;
   onReveal: () => void;
+  onNewGame: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [revealed, setRevealed] = useState(false);
-
-  const imposterCount = playerAssignments.filter(
-    (a) => a.isImposter && !a.isJester,
-  ).length;
-  const jesterCount = playerAssignments.filter((a) => a.isJester).length;
 
   const confirmReveal = () => {
     haptic.press();
@@ -47,7 +39,7 @@ function EndScreen({
       className="flex min-h-0 flex-1 flex-col items-center justify-center gap-7 text-center"
     >
       {revealed ? (
-        // The group confirmed: every role, out in the open. Discussion continues here.
+        // The group confirmed: every role, out in the open.
         <motion.div
           variants={RISE}
           className="w-full max-w-[560px] rounded-[28px] bg-card p-6 shadow-[8px_8px_0_var(--pink)] lg:rounded-[32px] lg:p-8 lg:shadow-[12px_12px_0_var(--pink)]"
@@ -65,11 +57,11 @@ function EndScreen({
                 className="flex items-center justify-between gap-3 py-2.5 text-left"
               >
                 <span className="truncate text-[15px] font-semibold">
-                  {getPlayerNameFor(playerNames, index + 1)}
+                  player {index + 1}
                 </span>
                 <span className="flex shrink-0 items-center gap-2">
                   {assignment.isJester ? (
-                    <span className="rounded-full bg-purple/20 px-2.5 py-1 text-xs font-bold text-purple">
+                    <span className="rounded-full bg-jester/20 px-2.5 py-1 text-xs font-bold text-jester">
                       jester
                     </span>
                   ) : assignment.isImposter ? (
@@ -94,7 +86,7 @@ function EndScreen({
       ) : (
         <>
           {isDesktop ? (
-            // Desktop: the headline, then the first speaker on a wide card.
+            // Desktop: the headline, with reveal and new game side by side.
             <>
               <motion.h2
                 variants={RISE}
@@ -102,26 +94,7 @@ function EndScreen({
               >
                 all clear
               </motion.h2>
-              {startingPlayer && (
-                <motion.div
-                  variants={DROP_CARD}
-                  className="mt-7 flex w-full max-w-[760px] items-center justify-between gap-6 rounded-[32px] bg-card p-8 text-left shadow-[12px_12px_0_var(--pink)]"
-                >
-                  <div className="flex flex-col gap-2.5">
-                    <span className="flex items-center gap-2 text-base font-semibold text-muted-foreground">
-                      <Shuffle className="size-[18px] text-pink" aria-hidden />
-                      first to speak
-                    </span>
-                    <p className="font-display text-7xl leading-none font-extrabold tracking-[-0.04em] text-highlight">
-                      {getPlayerNameFor(playerNames, startingPlayer)}
-                    </p>
-                  </div>
-                  <span className="flex size-30 shrink-0 items-center justify-center rounded-full bg-secondary">
-                    <VenetianMask className="size-15 text-pink" aria-hidden />
-                  </span>
-                </motion.div>
-              )}
-              <motion.div variants={RISE} className="relative">
+              <motion.div variants={RISE} className="flex gap-3">
                 <button
                   type="button"
                   onClick={() => {
@@ -132,6 +105,13 @@ function EndScreen({
                 >
                   <Users className="size-5" aria-hidden />
                   reveal everyone's roles
+                </button>
+                <button
+                  type="button"
+                  onClick={onNewGame}
+                  className="flex items-center gap-2.5 rounded-full bg-secondary px-7 py-3.5 text-base font-bold shadow-[6px_6px_0_var(--foreground)] transition-transform active:scale-95"
+                >
+                  new game
                 </button>
               </motion.div>
             </>
@@ -152,23 +132,6 @@ function EndScreen({
                   talking.
                 </p>
               </motion.div>
-              {startingPlayer && (
-                <motion.div
-                  variants={DROP_CARD}
-                  className="w-full max-w-xs rounded-[28px] bg-card p-5 shadow-[8px_8px_0_var(--pink)]"
-                >
-                  <span className="flex items-center justify-center gap-2 text-sm font-semibold text-muted-foreground">
-                    <Shuffle className="size-4 text-pink" aria-hidden />
-                    first to speak
-                  </span>
-                  <p className="mt-2 font-display text-4xl font-extrabold tracking-[-0.03em] text-highlight">
-                    {getPlayerNameFor(playerNames, startingPlayer)}
-                  </p>
-                  <p className="mt-1 text-[13px] text-muted-foreground">
-                    gives the first clue.
-                  </p>
-                </motion.div>
-              )}
               <motion.button
                 variants={RISE}
                 type="button"
@@ -180,6 +143,14 @@ function EndScreen({
               >
                 <Users className="size-5" aria-hidden />
                 reveal everyone's roles
+              </motion.button>
+              <motion.button
+                variants={RISE}
+                type="button"
+                onClick={onNewGame}
+                className="text-sm font-semibold text-muted-foreground underline decoration-border underline-offset-4"
+              >
+                new game
               </motion.button>
             </>
           )}
@@ -208,9 +179,7 @@ function EndScreen({
               reveal everyone's roles?
             </h3>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              {imposterCount > 0 || jesterCount > 0
-                ? "no going back — the round ends here."
-                : "this ends the guessing for the whole table."}
+              no going back — the round ends here.
             </p>
             <div className="mt-5 flex gap-3">
               <button

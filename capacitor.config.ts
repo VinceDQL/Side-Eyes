@@ -3,7 +3,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
   appId: "se.tjeneritz.imposter",
-  appName: "Imposter",
+  appName: "Side Eyes",
   webDir: "dist",
   // Matches the dark theme so the app never flashes white while loading.
   backgroundColor: "#15111f",

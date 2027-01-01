@@ -9,9 +9,6 @@ import type { PluginListenerHandle } from "@capacitor/core";
 import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
 import { KeepAwake } from "@capacitor-community/keep-awake";
 import { SplashScreen } from "@capacitor/splash-screen";
-import { Directory, Filesystem } from "@capacitor/filesystem";
-import { FileTransfer } from "@capacitor/file-transfer";
-import { FileOpener } from "@capacitor-community/file-opener";
 import { App as NativeApp } from "@capacitor/app";
 import { Share } from "@capacitor/share";
 
@@ -224,69 +221,3 @@ export const onAppLinkOpened = (handler: (url: string) => void) => {
 
 // In the app, a plain link hands external URLs to the system browser; a new tab would go nowhere.
 export const externalLinkTarget = isNativeApp ? undefined : "_blank";
-
-const GITHUB_REPO = "freeeranger/imposter-game";
-export const APK_DOWNLOAD_URL = `https://github.com/${GITHUB_REPO}/releases/latest/download/imposter.apk`;
-
-export const fetchLatestVersion = async (): Promise<string | null> => {
-  try {
-    const response = await fetch(
-      `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`,
-      { headers: { Accept: "application/vnd.github+json" } },
-    );
-    if (!response.ok) return null;
-    const release = (await response.json()) as { tag_name?: string };
-    return release.tag_name?.replace(/^v/, "") ?? null;
-  } catch {
-    return null;
-  }
-};
-
-// Downloads the newest APK into the app cache and returns its file URI.
-export const downloadUpdate = async (
-  onProgress?: (fraction: number) => void,
-): Promise<string> => {
-  if (!isNativeApp) throw new Error("In-app updates only exist in the Android app");
-
-  const { uri } = await Filesystem.getUri({
-    directory: Directory.Cache,
-    path: "imposter-update.apk",
-  });
-  const listener = onProgress
-    ? await FileTransfer.addListener("progress", (status) => {
-        if (status.lengthComputable && status.contentLength > 0) {
-          onProgress(status.bytes / status.contentLength);
-        }
-      })
-    : null;
-
-  try {
-    await FileTransfer.downloadFile({
-      url: APK_DOWNLOAD_URL,
-      path: uri,
-      progress: Boolean(onProgress),
-    });
-  } finally {
-    await listener?.remove();
-  }
-
-  return uri;
-};
-
-// Hands a downloaded APK to Android's installer, which asks the user to confirm.
-export const openUpdateInstaller = (uri: string) =>
-  FileOpener.open({
-    filePath: uri,
-    contentType: "application/vnd.android.package-archive",
-  });
-
-export const isNewerVersion = (candidate: string, current: string) => {
-  const candidateParts = candidate.split(".").map(Number);
-  const currentParts = current.split(".").map(Number);
-  for (let index = 0; index < 3; index += 1) {
-    const a = candidateParts[index] ?? 0;
-    const b = currentParts[index] ?? 0;
-    if (a !== b) return a > b;
-  }
-  return false;
-};

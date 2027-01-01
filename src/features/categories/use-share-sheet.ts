@@ -41,7 +41,7 @@ export function useShareSheet() {
     try {
       const result = await shareLink({
         title: shareCategory.name,
-        text: `Add "${shareCategory.name}" to Imposter:`,
+        text: `Add "${shareCategory.name}" to Side Eyes:`,
         url: shareUrl,
       });
       if (result === "copied") {

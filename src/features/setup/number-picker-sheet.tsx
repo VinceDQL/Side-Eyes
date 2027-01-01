@@ -11,7 +11,7 @@ import { haptic } from "@/lib/native";
 import { cn } from "@/lib/utils";
 import type { GameSetup } from "@/features/setup/use-game-setup";
 
-export type NumberPickerKind = "players" | "imposters" | "prank";
+export type NumberPickerKind = "players" | "imposters" | "prank" | "hints";
 const PRANK_PRESETS = [0, 5, 10, 15, 20, 25];
 
 const range = (from: number, to: number) =>
@@ -41,6 +41,8 @@ function NumberPickerSheet({
     setImpostersCount,
     prankProbability,
     setPrankProbability,
+    imposterHintsCount,
+    setImposterHintsCount,
   } = setup;
   const numberPicker = {
     players: {
@@ -55,6 +57,13 @@ function NumberPickerSheet({
       options: range(1, Math.max(1, playersCount - 1)),
       value: impostersCount,
       apply: setImpostersCount,
+      suffix: "",
+    },
+    hints: {
+      title: "imposter hints",
+      options: range(1, 3),
+      value: imposterHintsCount,
+      apply: setImposterHintsCount,
       suffix: "",
     },
     prank: {
